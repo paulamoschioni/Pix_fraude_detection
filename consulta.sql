@@ -228,3 +228,35 @@ ORDER BY c.id_cliente;
 
 
 -- CONSULTA 15A
+SELECT  c.nome AS cliente
+
+FROM cliente c
+WHERE NOT EXISTS (SELECT ins.id_servico           --servicos de SP 
+                 FROM instituicao_servico ins
+                 JOIN instituicao i ON ins.id_instituicao = i.id_instituicao
+                 JOIN estado e ON e.id_estado = i.id_estado
+                 WHERE e.sigla = 'SP' 
+                 AND   ins.id_servico NOT IN (SELECT 
+                                              FROM cliente c
+                                              JOIN conta co ON co.id_cliente = c.id_cliente
+                                              JOIN instituicao_servico ins ON ins.id_instituicao = co.id_instituicao
+                                              WHERE co.id_cliente = c.id_servico)
+                 )  
+
+
+
+-- CONSULTA 15B
+-- conta_golpe -> tipo golpe 
+--LISTA A: todos os  golpes que a conta tal sofreu
+--LISTA B: todos os golpes de engenharia social
+-- "nao existe nenhum golpe da lista A que NAO esteja na lista B "
+SELECT co.id_conta AS conta
+
+FROM conta co                                   
+WHERE NOT EXISTS (SELECT *
+                  FROM tipo_golpe tg            -- LISTA B: o "álbum"
+                  WHERE tg.categoria = 'ENGENHARIA_SOCIAL'
+                    AND tg.id_tipo_golpe NOT IN (SELECT cg.id_conta      -- LISTA A: golpes DESTA conta
+                                          FROM conta_golpe cg
+                                          WHERE cg.id_conta = co.id_conta)); -- liga à conta de fora
+) 
