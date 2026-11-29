@@ -259,4 +259,21 @@ WHERE NOT EXISTS (SELECT *
                     AND tg.id_tipo_golpe NOT IN (SELECT cg.id_conta      -- LISTA A: golpes DESTA conta
                                           FROM conta_golpe cg
                                           WHERE cg.id_conta = co.id_conta)); -- liga à conta de fora
-) 
+
+
+
+-- CONSULTA 15C
+SET search_path TO pix_antifraude;
+
+-- LISTA A:  investigações conduzidas pela PF
+-- LISTA B: investigações em que o cliente foi investigado
+SELECT  c.id_cliente,
+        c.nome
+
+FROM cliente c                                          -- candidato: cada cliente (sem repetir)
+WHERE NOT EXISTS (SELECT *
+                  FROM investigacao i                   -- percorre o ÁLBUM
+                  WHERE i.orgao = 'POLICIA_FEDERAL'
+                    AND i.id_investigacao NOT IN (SELECT ivdo.id_investigacao   -- GAVETA: investigações...
+                                                  FROM investigado ivdo
+                                                  WHERE ivdo.id_cliente = c.id_cliente)); -- ...DESTE cliente
