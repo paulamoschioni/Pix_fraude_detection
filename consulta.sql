@@ -277,3 +277,101 @@ WHERE NOT EXISTS (SELECT *
                     AND i.id_investigacao NOT IN (SELECT ivdo.id_investigacao   -- GAVETA: investigações...
                                                   FROM investigado ivdo
                                                   WHERE ivdo.id_cliente = c.id_cliente)); -- ...DESTE cliente
+
+
+
+-- CONSULTA 15D
+-- LISTA A: (fixa) lista de dispositivos com transacoes concluidas em OUT 2026
+-- LISTA B: (variável) lista de dispositivos do cliente
+
+-- cliente -> dispositivo -> transacao_pix
+--nessa lista, nao existe nenhuma transacao desse cliente que nao tenha sido concluida em outubro de 2026
+SELECT	c.nome AS cliente,
+		c.id_cliente AS identificador
+
+FROM cliente c
+WHERE NOT EXISTS (SELECT * 
+				  FROM dispositivo d
+				  LEFT JOIN transacao_pix tp ON tp.id_dispositivo = d.id_dispositivo
+				  WHERE tp.data_hora >= '2026-10-01' AND tp.data_hora <='2026-10-31'
+				  AND tp.status = 'CONCLUIDA'
+				  AND d.id_dispositivo NOT IN (SELECT	c2.id_cliente
+				  							   FROM cliente c2
+											   JOIN dispositivo d2 ON d2.id_cliente = c.id_cliente
+											   GROUP BY d2.id_cliente
+											   HAVING d2.id_cliente > 1
+				  							  )
+				  );
+
+
+
+-- CONSULTA 16
+SELECT	ins.nome AS origem,
+		inst.nome AS instituicao_final,
+		1		  AS qtde_etapas
+
+FROM incorporacao inc 
+JOIN instituicao ins ON ins.id_instituicao = inc.id_incorporada
+WHERE instituicao inst ON inst.id_instituicao = inc.id_incorporadora
+AND ins.nome = 'Órbota Digital'
+
+UNION 
+
+SELECT  ins.nome  AS origem,
+        inst.nome AS instituicao_final,
+        2         AS qtde_etapas                                 
+
+FROM incorporacao inc1                                           
+JOIN incorporacao inc2 ON inc2.id_incorporada = inc1.id_incorporadora  
+JOIN instituicao ins   ON ins.id_instituicao  = inc1.id_incorporada   
+JOIN instituicao inst  ON inst.id_instituicao = inc2.id_incorporadora  
+WHERE ins.nome = 'Órbita Digital';
+
+
+-- CONSULTA 17
+SELECT	e.nome AS estado,
+		est.qtde_aberturas,
+		est.ultima_abertura
+
+FROM (SELECT ac.id_estado AS estado,
+			 COUNT(id_estado) AS qtde_aberturas,
+			 MAX(ac.data_abertura)  AS ultima_abertura
+	  FROM abertura_conta ac
+	  GROUP BY ac.id_estado
+	  HAVING COUNT(id_estado) >= 150) est
+JOIN estado e ON e.id_estado = est.estado
+
+
+-- CONSULTA 18: 
+SET search_path TO pix_antifraude;
+
+SELECT  cl.nome  AS titular,
+        c.apelido,                                   
+        i.nome   AS instituicao,
+        c.score_risco
+
+FROM conta c
+JOIN cliente cl    ON cl.id_cliente = c.id_cliente          
+WHERE c.score_risco = (SELECT MAX(c2.score_risco)           
+                       FROM conta c2)        
+
+
+
+-- CONSULTA 19
+SET search_path TO pix_antifraude;
+
+SELECT e.sigla              AS estado_titular,
+       i.porte,
+       COUNT(*)             AS qtde_contas,
+       GROUPING(e.sigla)    AS g_estado,     
+       GROUPING(i.porte)    AS g_porte       
+FROM conta c
+JOIN cliente cl    ON cl.id_cliente = c.id_cliente          
+JOIN estado e      ON e.id_estado = cl.id_estado            
+JOIN instituicao i ON i.id_instituicao = c.id_instituicao   
+GROUP BY ROLLUP(e.sigla, i.porte)
+ORDER BY e.sigla, i.porte;
+
+
+
+-- CONSULTA 20 
