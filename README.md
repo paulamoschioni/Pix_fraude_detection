@@ -6,25 +6,63 @@ O projeto foi feito para praticar SQL avançado sobre um domínio realista: jun�
 
 > Todos os dados são **fictícios**: nomes, CPFs, instituições e operações foram inventados e gerados de forma determinística.
 
+## Estrutura do repositório
+
+| Arquivo | Conteúdo |
+|---|---|
+| [`sql/01_criacao_pix_antifraude.sql`](sql/01_criacao_pix_antifraude.sql) | Criação do schema `pix_antifraude`: tabelas, constraints, índices e triggers |
+| [`sql/02_carga_pix_antifraude.sql`](sql/02_carga_pix_antifraude.sql) | Carga dos dados fictícios, com validação automática ao final |
+| [`03_exercicios_pix_antifraude.md`](03_exercicios_pix_antifraude.md) | Enunciados dos 20 exercícios de SQL |
+| [`consulta.sql`](consulta.sql) | Resolução das consultas, numeradas conforme os enunciados |
+
 ## Como executar
 
 Requisito: PostgreSQL 14 ou superior (testado no 16).
 
 1. Crie um banco vazio (ex.: `pix`) no pgAdmin ou com `createdb pix`.
-2. Abra o **Query Tool** e execute `01_criacao_pix_antifraude.sql`, que cria o schema, as tabelas, os índices e os triggers.
-3. Execute `02_carga_pix_antifraude.sql`, que carrega os dados e se valida sozinho. Se alguma contagem ou regra falhar, a carga inteira é revertida.
+2. Abra o **Query Tool** e execute `sql/01_criacao_pix_antifraude.sql`, que cria o schema, as tabelas, os índices e os triggers.
+3. Execute `sql/02_carga_pix_antifraude.sql`, que carrega os dados e se valida sozinho. Se alguma contagem ou regra falhar, a carga inteira é revertida.
 4. Antes das consultas, rode:
 
 ```sql
 SET search_path TO pix_antifraude;
 ```
 
+5. Abra `consulta.sql` e execute cada consulta separadamente (selecione o bloco e use F5 no pgAdmin).
+
 Pela linha de comando:
 
 ```bash
-psql -d pix -f 01_criacao_pix_antifraude.sql
-psql -d pix -f 02_carga_pix_antifraude.sql
+psql -d pix -f sql/01_criacao_pix_antifraude.sql
+psql -d pix -f sql/02_carga_pix_antifraude.sql
 ```
+
+## Consultas
+
+Os enunciados estão em [`03_exercicios_pix_antifraude.md`](03_exercicios_pix_antifraude.md) e as respostas em [`consulta.sql`](consulta.sql), identificadas por comentários `-- CONSULTA NN`.
+
+| Nº | Técnica principal |
+|---|---|
+| 01 | Seleção, filtros e ordenação |
+| 02 | `DISTINCT`, relacionamento N:N, múltiplas junções |
+| 03 | `LEFT JOIN` e contagens condicionais |
+| 04 | `INNER JOIN` e intervalo de datas |
+| 05 | `GROUP BY`, `HAVING`, `COUNT(DISTINCT)` |
+| 06 | `HAVING`, contagem condicional e porcentagem |
+| 07 | Subconsulta correlacionada |
+| 08 | `EXISTS` e `NOT EXISTS` |
+| 09 | Subconsulta com `ALL` |
+| 10 | Autorrelacionamento (self join) |
+| 11 | Taxa de devolução por vítima |
+| 12 | `NOT EXISTS` (antijunção) |
+| 13 | Subconsulta independente: média geral |
+| 14 | Subconsulta independente com `IN` |
+| 15 (A–D) | Divisão relacional com `NOT EXISTS` e variações |
+| 16 | Autorrelacionamento e cadeias de incorporação |
+| 17 | Subconsulta independente com `MAX` |
+| 18 | Tabela derivada, `GROUP BY` e `HAVING` |
+| 19 | `ROLLUP`, `GROUPING` e agregação hierárquica |
+| 20 | Subconsulta independente e `HAVING` |
 
 ## Modelo de dados (19 tabelas)
 
