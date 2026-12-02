@@ -375,3 +375,15 @@ ORDER BY e.sigla, i.porte;
 
 
 -- CONSULTA 20 
+SELECT  cl.nome AS cliente,
+        c.id_cliente AS identificacao,             
+        COUNT(c.id_cliente) AS qtde_contas         
+
+FROM conta c
+JOIN cliente cl ON cl.id_cliente = c.id_cliente    
+GROUP BY c.id_cliente, cl.nome                     
+HAVING COUNT(c.id_cliente) > (SELECT COUNT(c2.id_conta)::numeric        -- total de contas...
+                                     / COUNT(DISTINCT cl2.id_cliente)   -- ...dividido pelo total de clientes
+                              FROM cliente cl2                          
+                              LEFT JOIN conta c2 ON c2.id_cliente = cl2.id_cliente)  
+ORDER BY qtde_contas DESC;
